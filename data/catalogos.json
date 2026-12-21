@@ -1,0 +1,98 @@
+[
+  {
+    "id": 10,
+    "name": "Cyzone",
+    "deadline": "21 DIC",
+    "bg": "bg-purple-50",
+    "link": "https://catalogo.somosbelcorp.com/co/SolCastrillo1/cyzone/pages/1",
+    "cover": "https://nuevasrevistas.com/revistas/co/cyzone/2027_catalogo_01/1.webp"
+  },
+  {
+    "id": 9,
+    "name": "Esika",
+    "deadline": "21 DIC",
+    "bg": "bg-pink-50",
+    "link": "https://catalogo.somosbelcorp.com/co/SolCastrillo1/esika/pages/1",
+    "cover": "https://nuevasrevistas.com/revistas/co/esika/2027_catalogo_01/1.webp"
+  },
+  {
+    "id": 11,
+    "name": "L'Bel",
+    "deadline": "21 DIC",
+    "bg": "bg-purple-50",
+    "link": "https://catalogo.somosbelcorp.com/co/SolCastrillo1/lbel/pages/1",
+    "cover": "https://nuevasrevistas.com/revistas/co/lbel/2027_catalogo_01/1.webp"
+  },
+  {
+    "id": 3,
+    "name": "Leonisa",
+    "deadline": "22 DIC",
+    "bg": "bg-pink-50",
+    "link": "https://catalogo.negocioleonisa.com/CO/CAT/c01/LEONISA_CO01_2027_PRINCIPAL/?page=1",
+    "cover": "https://leonisa-catalogs-assets-pro.s3.amazonaws.com/multipanel/images/2026/11/05/YytemkPYy7UMFmEXsaEkzxvmn07RiF7WedDb7ntV.png"
+  },
+  {
+    "id": 1789918929170,
+    "name": "LEONISA COMPLEMENTO",
+    "deadline": "22 DIC",
+    "bg": "bg-purple-50",
+    "link": "https://catalogo.negocioleonisa.com/CO/CAT/c01/LEONISA_CO01_2027_COMPLEMENTOS/?page=1",
+    "cover": "https://leonisa-catalogs-assets-pro.s3.amazonaws.com/multipanel/images/2026/11/19/qZy4GCaaqNneTWdB5tbUJEKcBir3n8TmL4XuPW44.png"
+  },
+  {
+    "id": 1793062361929,
+    "name": "LEONISA ALIADOS",
+    "link": "https://catalogo.negocioleonisa.com/CO/CAT/c01/LEONISA_CO01_2027_ALIADOS/?page=1",
+    "deadline": "22 DIC",
+    "cover": "https://leonisa-catalogs-assets-pro.s3.amazonaws.com/multipanel/images/2026/11/06/1yfgAFoWEO7mFZq1re0teVbmPyBU2Lc7386P5oH1.png",
+    "bg": "bg-pink-50"
+  },
+  {
+    "id": 1,
+    "name": "Yanbal",
+    "deadline": "06 ENE",
+    "bg": "bg-purple-50",
+    "link": "https://catalogo.yanbal.com/catalogodigital/es/co/2027/1/oficial/1924838953",
+    "cover": "https://nuevasrevistas.com/revistas/co/yanbal/2027_catalogo_01/1.webp"
+  },
+  {
+    "id": 6,
+    "name": "Natura",
+    "deadline": "07 ENE",
+    "bg": "bg-pink-50",
+    "link": "https://encurtador.naturaavon.com/NkDyyQv",
+    "cover": "https://co.natura.digital-catalogue.com/co/2027/01/revista/ciclo-1/view/common/data/0001.webp?preventCache=1797514348__v1.0.1__t2.7.1"
+  },
+  {
+    "id": 7,
+    "name": "Avon",
+    "deadline": "07 ENE",
+    "bg": "bg-purple-50",
+    "link": "https://short.natura.com/4LZC88M",
+    "cover": "https://co.natura-avon.digital-catalogue.com/co/2027/01/revista/avon-ciclo-1/view/common/data/0001.webp?preventCache=1796995828__v1.0.1__t2.7.1"
+  },
+  {
+    "id": 5,
+    "name": "Carmel",
+    "deadline": "15 DIC",
+    "bg": "bg-pink-50",
+    "link": "https://catalogo.carmel.com.co/2026c18/c18ed01-2026/",
+    "cover": "https://nuevasrevistas.com/revistas/co/carmel/2026_catalogo_18/1.webp"
+  },
+  {
+    "id": 4,
+    "name": "Loguin",
+    "deadline": "15 DIC",
+    "bg": "bg-purple-50",
+    "link": "https://catalogo.loguin.com.co/2026c18/c18ed01-2026/",
+    "cover": "https://nuevasrevistas.com/revistas/co/loguin/2026_catalogo_18/1.webp"
+  },
+  {
+    "id": 2,
+    "name": "Pacifika",
+    "deadline": "15 DIC",
+    "bg": "bg-pink-50",
+    "link": "https://catalogo.pacifika.com.co/2026c18/c18ed01-2026/",
+    "cover": "https://nuevasrevistas.com/revistas/co/pacifika/2026_catalogo_18/1.webp"
+  }
+]

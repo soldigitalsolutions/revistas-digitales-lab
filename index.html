@@ -958,6 +958,29 @@
 };
 
         let magazines = defaultMagazines;
+        const catalogLoadPromise = (async () => {
+            try {
+                const response = await fetch('./data/catalogos.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error(`No se pudo cargar el catálogo (${response.status})`);
+
+                const catalogs = await response.json();
+                const hasValidShape = Array.isArray(catalogs) && catalogs.length > 0 && catalogs.every((catalog) =>
+                    catalog &&
+                    (typeof catalog.id === 'number' || typeof catalog.id === 'string') &&
+                    typeof catalog.name === 'string' &&
+                    typeof catalog.link === 'string' &&
+                    typeof catalog.cover === 'string'
+                );
+                if (!hasValidShape) {
+                    throw new Error('El catálogo externo no contiene revistas válidas');
+                }
+
+                magazines = catalogs;
+            } catch (error) {
+                magazines = defaultMagazines;
+                console.warn('Usando el catálogo integrado de respaldo:', error);
+            }
+        })();
         let settings = defaultSettings;
         let deleteTargetId = null;
         let deferredPrompt = null;
@@ -1381,7 +1404,8 @@
             }
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            await catalogLoadPromise;
             sortMagazinesByDeadline();
             updateAllViews();
             detectOSAndGuide();
