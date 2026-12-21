@@ -958,7 +958,12 @@
 };
 
         let magazines = defaultMagazines;
-        const catalogLoadPromise = (async () => {
+        let settings = defaultSettings;
+
+        async function loadApplicationData() {
+            let catalogsLoaded = false;
+            let settingsLoaded = false;
+
             try {
                 const response = await fetch('./data/catalogos.json', { cache: 'no-store' });
                 if (!response.ok) throw new Error(`No se pudo cargar el catálogo (${response.status})`);
@@ -976,12 +981,42 @@
                 }
 
                 magazines = catalogs;
+                catalogsLoaded = true;
             } catch (error) {
                 magazines = defaultMagazines;
                 console.warn('Usando el catálogo integrado de respaldo:', error);
             }
-        })();
-        let settings = defaultSettings;
+
+            try {
+                const response = await fetch('./data/settings.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error(`No se pudieron cargar los ajustes (${response.status})`);
+
+                const publicSettings = await response.json();
+                const hasValidShape =
+                    publicSettings &&
+                    typeof publicSettings.phone === 'string' &&
+                    typeof publicSettings.paymentText === 'string' &&
+                    typeof publicSettings.paymentFlex === 'string';
+                if (!hasValidShape) {
+                    throw new Error('Los ajustes externos no contienen una configuración válida');
+                }
+
+                settings = {
+                    phone: publicSettings.phone,
+                    paymentText: publicSettings.paymentText,
+                    paymentFlex: publicSettings.paymentFlex,
+                    pass: defaultSettings.pass
+                };
+                settingsLoaded = true;
+            } catch (error) {
+                settings = defaultSettings;
+                console.warn('Usando los ajustes integrados de respaldo:', error);
+            }
+
+            return { catalogsLoaded, settingsLoaded };
+        }
+
+        const applicationDataLoadPromise = loadApplicationData();
         let deleteTargetId = null;
         let deferredPrompt = null;
 
@@ -1405,7 +1440,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            await catalogLoadPromise;
+            await applicationDataLoadPromise;
             sortMagazinesByDeadline();
             updateAllViews();
             detectOSAndGuide();
