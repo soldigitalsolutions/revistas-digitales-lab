@@ -43,6 +43,13 @@ Compartir múltiples revistas en PDF pesados por mensajería satura el almacenam
 
 ---
 
+## Recursos sociales y notificaciones
+
+- `banner-social.png` se utiliza en los metadatos Open Graph y Twitter/X de `index.html` para las previsualizaciones al compartir. `banner-social.jpg` se conserva intacto en el repositorio para su uso en el flujo/configuración correspondiente. Ambos recursos responden HTTP 200 en el sitio publicado.
+- OneSignal no está integrado en este laboratorio. Cualquier integración futura deberá usar el App ID propio del proyecto en un archivo o configuración centralizada y nunca exponer secretos en el cliente o en el repositorio.
+
+---
+
 ## Contacto y Desarrollo
 
 Desarrollado y mantenido por **Sol Digital Solutions by EPamar**.
