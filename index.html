@@ -34,6 +34,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js" crossorigin="anonymous"></script>
+    <script src="./js/admin-export.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600;1,700&amp;family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
     
@@ -634,13 +635,19 @@
                     <div class="bg-slate-950/60 p-4 rounded-2xl border border-dashed border-orange-500/40 flex items-center justify-between">
                         <div>
                             <h4 class="font-bold text-orange-400 text-xs md:text-sm flex items-center gap-2">
-                                <i class="fas fa-download"></i> Guardar para GitHub
+                                <i class="fas fa-download"></i> Datos del administrador
                             </h4>
-                            <p class="text-[10px] text-slate-400 mt-0.5">Descarga el index.html listo para subir.</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Exporta o importa catálogos y ajustes públicos.</p>
                         </div>
-                        <button onclick="downloadUpdatedTemplate()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold py-2 px-4 rounded-xl text-xs transition shadow flex items-center gap-1.5">
-                            <i class="fas fa-file-code"></i> Descargar
-                        </button>
+                        <div class="flex gap-2">
+                            <button onclick="exportAdminData()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold py-2 px-4 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+                                <i class="fas fa-file-export"></i> Exportar
+                            </button>
+                            <button onclick="document.getElementById('adminImportFile').click()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 px-4 rounded-xl text-xs transition flex items-center gap-1.5">
+                                <i class="fas fa-file-import"></i> Importar
+                            </button>
+                            <input type="file" id="adminImportFile" accept=".json,application/json" class="hidden">
+                        </div>
                     </div>
                 </div>
 
@@ -1418,26 +1425,53 @@
         if (pwaTriggerBtnInner) pwaTriggerBtnInner.addEventListener('click', handleInstallAction);
         document.getElementById('closeInstallBannerBtn').addEventListener('click', () => { document.getElementById('pwaInstallBanner').style.display = 'none'; });
 
-        function downloadUpdatedTemplate() {
+        function exportAdminData() {
             try {
-                let docClone = document.documentElement.cloneNode(true);
-                const cloneAdmin = docClone.querySelector('#adminPanel');
-                if (cloneAdmin) cloneAdmin.className = "hidden fixed top-0 left-0 w-full h-full bg-slate-950/80 backdrop-blur-sm text-white z-50 flex items-center justify-center p-2 opacity-0";
-                const clonePass = docClone.querySelector('#passwordModal');
-                if (clonePass) clonePass.className = "hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[90] flex items-center justify-center p-4 opacity-0";
-                let html = "<!DOCTYPE html>\n" + docClone.outerHTML;
-                html = html.replace(/const defaultMagazines\s*=\s*\[[\s\S]*?\];/g, `const defaultMagazines = ${JSON.stringify(magazines, null, 12)};`);
-                html = html.replace(/const defaultSettings\s*=\s*\{[\s\S]*?\};/g, `const defaultSettings = ${JSON.stringify(settings, null, 12)};`);
-                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = 'index.html';
-                link.click();
-                showNotification('¡Descargado con éxito!', 'success');
-            } catch (e) {
-                showNotification('Ocurrió un error al generar plantilla', 'error');
+                AdminExport.exportAdminData(magazines, settings);
+                showNotification('Datos exportados con éxito', 'success');
+            } catch (error) {
+                showNotification(error.message || 'Ocurrió un error al exportar datos', 'error');
             }
         }
+
+        document.getElementById('adminImportFile').addEventListener('change', async (event) => {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            try {
+                const imported = await AdminExport.readJsonFile(file);
+                const importedCatalogs = Array.isArray(imported) ? imported : imported.catalogs;
+                const importedSettings = Array.isArray(imported) ? null : (imported.settings || (!imported.catalogs ? imported : null));
+
+                if (importedCatalogs && !AdminExport.isValidCatalog(importedCatalogs)) {
+                    throw new Error('El catálogo importado no tiene una estructura válida.');
+                }
+                if (importedSettings && !AdminExport.isValidPublicSettings(importedSettings)) {
+                    throw new Error('Los ajustes importados no tienen una estructura válida.');
+                }
+                if (!importedCatalogs && !importedSettings) {
+                    throw new Error('El archivo no contiene catálogos ni ajustes reconocibles.');
+                }
+
+                if (importedCatalogs) magazines = importedCatalogs;
+                if (importedSettings) {
+                    settings = {
+                        phone: importedSettings.phone,
+                        paymentText: importedSettings.paymentText,
+                        paymentFlex: importedSettings.paymentFlex,
+                        pass: settings.pass || defaultSettings.pass
+                    };
+                }
+
+                sortMagazinesByDeadline();
+                updateAllViews();
+                showNotification('Datos importados con éxito', 'success');
+            } catch (error) {
+                showNotification(error.message || 'Ocurrió un error al importar datos', 'error');
+            } finally {
+                event.target.value = '';
+            }
+        });
 
         document.addEventListener('DOMContentLoaded', async () => {
             await applicationDataLoadPromise;
