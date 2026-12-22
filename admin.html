@@ -65,10 +65,37 @@
                         <p id="onesignalStatusDetail" class="text-xs text-slate-400 mt-1">Deshabilitado en este laboratorio; no se cargó SDK ni App ID.</p>
                     </div>
                 </div>
-                <span class="inline-flex self-start items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-[10px] uppercase tracking-wider font-bold text-amber-300">
+                <span id="onesignalStatusBadge" class="inline-flex self-start items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-[10px] uppercase tracking-wider font-bold text-amber-300">
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                     Pendiente de App ID
                 </span>
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-3 items-end">
+                <label class="text-xs text-slate-400">OneSignal App ID (UUID)
+                    <input id="onesignalAppId" type="text" placeholder="00000000-0000-0000-0000-000000000000" class="mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white">
+                </label>
+                <button id="onesignalApply" type="button" class="h-[38px] px-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-bold text-xs">Configurar en memoria</button>
+            </div>
+            <p id="onesignalAppIdError" class="hidden text-xs text-rose-400 mt-2"></p>
+
+            <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-3">
+                    <label class="text-xs text-slate-400">Título
+                        <input id="onesignalPayloadTitle" type="text" value="Nueva campaña disponible" disabled class="onesignal-payload-field mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white disabled:opacity-50">
+                    </label>
+                    <label class="text-xs text-slate-400">Mensaje
+                        <textarea id="onesignalPayloadMessage" rows="3" disabled class="onesignal-payload-field mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white disabled:opacity-50">Consulta los catálogos vigentes.</textarea>
+                    </label>
+                    <label class="text-xs text-slate-400">URL de campaña
+                        <input id="onesignalPayloadUrl" type="url" value="" placeholder="https://..." disabled class="onesignal-payload-field mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white disabled:opacity-50">
+                    </label>
+                    <button id="onesignalPreview" type="button" disabled class="px-4 py-2 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs disabled:opacity-50">Vista previa de payload</button>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 mb-2">Vista previa (sin envío)</p>
+                    <pre id="onesignalPayloadPreview" class="min-h-40 whitespace-pre-wrap break-all rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs text-slate-300">Configura un App ID válido para habilitar la vista previa.</pre>
+                </div>
             </div>
         </section>
 
@@ -241,13 +268,69 @@
             }
         });
 
+        function updateOneSignalPayloadPreview() {
+            const preview = document.getElementById('onesignalPayloadPreview');
+            if (!window.OneSignalConfig || !window.OneSignalConfig.isConfigured()) {
+                preview.textContent = 'Configura un App ID válido para habilitar la vista previa.';
+                return;
+            }
+
+            preview.textContent = JSON.stringify({
+                app_id: window.OneSignalConfig.getStatus().appId,
+                headings: { en: document.getElementById('onesignalPayloadTitle').value || '' },
+                contents: { en: document.getElementById('onesignalPayloadMessage').value || '' },
+                url: document.getElementById('onesignalPayloadUrl').value || undefined
+            }, null, 2);
+        }
+
+        function updateOneSignalUi(loadConfiguredSdk) {
+            if (!window.OneSignalConfig) return;
+
+            const status = window.OneSignalConfig.getStatus();
+            document.getElementById('onesignalStatusTitle').textContent = status.label;
+            document.getElementById('onesignalStatusDetail').textContent = status.detail;
+            document.getElementById('onesignalAppId').value = status.appId || '';
+
+            const badge = document.getElementById('onesignalStatusBadge');
+            badge.innerHTML = status.configured
+                ? '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> App ID configurado'
+                : '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Pendiente de App ID';
+
+            document.querySelectorAll('.onesignal-payload-field').forEach((field) => {
+                field.disabled = !status.configured;
+            });
+            document.getElementById('onesignalPreview').disabled = !status.configured;
+
+            if (status.configured && loadConfiguredSdk) {
+                window.OneSignalConfig.loadSdk();
+            }
+            updateOneSignalPayloadPreview();
+        }
+
+        document.getElementById('onesignalApply').addEventListener('click', () => {
+            const appId = document.getElementById('onesignalAppId').value.trim();
+            const error = document.getElementById('onesignalAppIdError');
+            if (!window.OneSignalConfig.isValidAppId(appId)) {
+                window.OneSignalConfig.configure({ appId: '', enabled: false });
+                error.textContent = 'Ingresa un App ID UUID válido. No se cargará el SDK.';
+                error.classList.remove('hidden');
+                updateOneSignalUi(false);
+                return;
+            }
+
+            error.classList.add('hidden');
+            window.OneSignalConfig.configure({ appId, enabled: true });
+            updateOneSignalUi(true);
+        });
+
+        document.getElementById('onesignalPreview').addEventListener('click', updateOneSignalPayloadPreview);
+        ['onesignalPayloadTitle', 'onesignalPayloadMessage', 'onesignalPayloadUrl'].forEach((id) => {
+            document.getElementById(id).addEventListener('input', updateOneSignalPayloadPreview);
+        });
+
         document.addEventListener('DOMContentLoaded', async () => {
             await loadAdminData();
-            if (window.OneSignalConfig) {
-                const notificationStatus = window.OneSignalConfig.getStatus();
-                document.getElementById('onesignalStatusTitle').textContent = notificationStatus.label;
-                document.getElementById('onesignalStatusDetail').textContent = notificationStatus.detail;
-            }
+            updateOneSignalUi(true);
             AdminCore.init({
                 getMagazines: () => magazines,
                 setMagazines: (value) => { magazines = value; },
