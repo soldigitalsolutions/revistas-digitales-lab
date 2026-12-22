@@ -380,9 +380,9 @@
                     <span id="footerShareBtnText">Compartir Kiosco</span>
                 </button>
 
-                <button id="toggleAdminBtn" class="text-[11px] text-slate-400 hover:text-slate-600 transition-colors font-normal bg-transparent px-3 py-1 rounded-full border border-transparent hover:border-slate-200 inline-flex items-center gap-1.5 opacity-60 hover:opacity-100">
+                <a id="toggleAdminBtn" href="./admin.html" class="text-[11px] text-slate-400 hover:text-orange-500 transition-colors font-normal bg-transparent px-3 py-1 rounded-full border border-transparent hover:border-orange-200 inline-flex items-center gap-1.5 opacity-60 hover:opacity-100">
                     <i class="fas fa-lock text-[10px]"></i> Gestionar Kiosco
-                </button>
+                </a>
             </div>
         </div>
 
@@ -1192,7 +1192,6 @@
         const grid = document.getElementById('magazineGrid');
         const emptyState = document.getElementById('emptyState');
         const adminPanel = document.getElementById('adminPanel');
-        const toggleAdminBtn = document.getElementById('toggleAdminBtn');
         const closeAdminBtn = document.getElementById('closeAdminBtn');
         const addMagazineForm = document.getElementById('addMagazineForm');
         
@@ -1306,7 +1305,6 @@
 
         helpFloatingBtn.addEventListener('click', () => { helpModalWindow.classList.remove('hidden'); setTimeout(() => helpModalWindow.classList.remove('opacity-0'), 10); });
         closeHelpModalBtn.addEventListener('click', () => { helpModalWindow.classList.add('opacity-0'); setTimeout(() => helpModalWindow.classList.add('hidden'), 300); });
-        toggleAdminBtn.addEventListener('click', () => { passwordModal.classList.remove('hidden'); setTimeout(() => passwordModal.classList.remove('opacity-0'), 10); adminPasswordInput.focus(); });
         cancelPasswordBtn.addEventListener('click', () => { passwordModal.classList.add('opacity-0'); adminPasswordInput.value = ''; setTimeout(() => passwordModal.classList.add('hidden'), 200); });
         
         submitPasswordBtn.addEventListener('click', () => {
