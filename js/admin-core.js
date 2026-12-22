@@ -1,6 +1,62 @@
 (function (global) {
     let deleteTargetId = null;
     let context;
+    const DRAFT_KEY = 'sol_admin_draft_v1';
+
+    function publicSettings(settingsValue) {
+        return {
+            phone: settingsValue.phone,
+            paymentText: settingsValue.paymentText,
+            paymentFlex: settingsValue.paymentFlex
+        };
+    }
+
+    function isValidCatalog(catalog) {
+        return global.AdminExport ? global.AdminExport.isValidCatalog(catalog) :
+            Array.isArray(catalog) && catalog.length > 0;
+    }
+
+    function isValidSettings(settingsValue) {
+        return global.AdminExport ? global.AdminExport.isValidPublicSettings(settingsValue) :
+            settingsValue &&
+            typeof settingsValue.phone === 'string' &&
+            typeof settingsValue.paymentText === 'string' &&
+            typeof settingsValue.paymentFlex === 'string';
+    }
+
+    function saveDraft() {
+        try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify({
+                catalogs: magazines(),
+                settings: publicSettings(settings())
+            }));
+            return true;
+        } catch (error) {
+            console.warn('No se pudo guardar el borrador local:', error);
+            return false;
+        }
+    }
+
+    function loadDraft() {
+        try {
+            const rawDraft = localStorage.getItem(DRAFT_KEY);
+            if (!rawDraft) return null;
+            const draft = JSON.parse(rawDraft);
+            if (!isValidCatalog(draft.catalogs) || !isValidSettings(draft.settings)) return null;
+            return draft;
+        } catch (error) {
+            console.warn('No se pudo leer el borrador local:', error);
+            return null;
+        }
+    }
+
+    function clearDraft() {
+        try {
+            localStorage.removeItem(DRAFT_KEY);
+        } catch (error) {
+            console.warn('No se pudo borrar el borrador local:', error);
+        }
+    }
 
     function magazines() {
         return context.getMagazines();
@@ -46,6 +102,7 @@
         current.pass = document.getElementById('adminPassSettings').value.trim() || context.defaultPass;
         context.setSettings(current);
         renderSettings();
+        saveDraft();
         context.showNotification('¡Ajustes guardados!', 'success');
     }
 
@@ -58,6 +115,7 @@
         magazine.cover = document.getElementById(`cover-${id}`).value.trim();
         context.sortMagazinesByDeadline();
         context.updateAllViews();
+        saveDraft();
         context.showNotification('¡Actualizado con éxito!', 'success');
     }
 
@@ -89,6 +147,7 @@
             context.setMagazines(nextMagazines);
             context.sortMagazinesByDeadline();
             context.updateAllViews();
+            saveDraft();
             event.currentTarget.reset();
             context.showNotification('¡Catálogo agregado!', 'success');
         });
@@ -108,6 +167,7 @@
             context.setMagazines(magazines().filter((magazine) => magazine.id !== deleteTargetId));
             context.sortMagazinesByDeadline();
             context.updateAllViews();
+            saveDraft();
             context.showNotification('Eliminado correctamente', 'info');
             const confirmModal = document.getElementById('confirmModal');
             confirmModal.classList.add('opacity-0');
@@ -122,7 +182,19 @@
         global.saveContactSettings = saveContactSettings;
         global.updateCatalog = updateCatalog;
         global.triggerDelete = triggerDelete;
+
+        const draft = loadDraft();
+        if (draft) {
+            context.setMagazines(draft.catalogs);
+            context.setSettings(Object.assign({}, draft.settings, { pass: settings().pass || context.defaultPass }));
+            context.updateAllViews();
+        }
     }
 
-    global.AdminCore = { init };
+    global.AdminCore = {
+        clearDraft,
+        loadDraft,
+        saveDraft,
+        init
+    };
 })(window);

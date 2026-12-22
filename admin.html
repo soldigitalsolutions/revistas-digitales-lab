@@ -94,8 +94,16 @@
                         <button onclick="document.getElementById('adminImportFile').click()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 px-4 rounded-xl text-xs">
                             <i class="fas fa-file-import mr-1"></i> Importar
                         </button>
+                        <button onclick="restoreFromJson()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 px-4 rounded-xl text-xs">
+                            <i class="fas fa-file-code mr-1"></i> Restaurar desde JSON
+                        </button>
                         <input id="adminImportFile" type="file" accept=".json,application/json" class="hidden">
                     </div>
+                </div>
+                <div class="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+                    <i class="fas fa-circle-info mr-1"></i>
+                    Los cambios se guardan como borrador local en este navegador (<code>sol_admin_draft_v1</code>) y no modifican los JSON publicados.
+                    La exportación <code>sol-admin-export.json</code> contiene únicamente datos públicos; la contraseña legacy no se incluye.
                 </div>
                 <div id="adminManageList" class="space-y-4"></div>
             </div>
@@ -174,10 +182,40 @@
 
         function exportAdminData() {
             try {
+                if (!window.confirm('Este borrador es local al navegador y no modifica los JSON publicados. ¿Exportar sol-admin-export.json sin la contraseña legacy?')) {
+                    return;
+                }
                 AdminExport.exportAdminData(magazines, settings);
                 showNotification('Datos exportados con éxito', 'success');
             } catch (error) {
                 showNotification(error.message || 'Error al exportar', 'error');
+            }
+        }
+
+        async function restoreFromJson() {
+            if (!window.confirm('¿Descartar el borrador local y restaurar data/catalogos.json y data/settings.json?')) {
+                return;
+            }
+
+            try {
+                const catalogResponse = await fetch('./data/catalogos.json', { cache: 'no-store' });
+                const settingsResponse = await fetch('./data/settings.json', { cache: 'no-store' });
+                if (!catalogResponse.ok) throw new Error(`Catálogo HTTP ${catalogResponse.status}`);
+                if (!settingsResponse.ok) throw new Error(`Ajustes HTTP ${settingsResponse.status}`);
+
+                const catalogData = await catalogResponse.json();
+                const settingsData = await settingsResponse.json();
+                if (!isValidCatalog(catalogData)) throw new Error('Catálogo JSON inválido');
+                if (!AdminExport.isValidPublicSettings(settingsData)) throw new Error('Ajustes JSON inválidos');
+
+                magazines = catalogData;
+                settings = Object.assign({}, settingsData, { pass: settings.pass || 'Sol2004' });
+                if (window.AdminCore) window.AdminCore.clearDraft();
+                sortMagazinesByDeadline();
+                updateAllViews();
+                showNotification('Datos restaurados desde los JSON', 'success');
+            } catch (error) {
+                showNotification(error.message || 'Error al restaurar los JSON', 'error');
             }
         }
 
@@ -194,6 +232,7 @@
                 if (importedSettings) settings = Object.assign({}, importedSettings, { pass: settings.pass });
                 sortMagazinesByDeadline();
                 updateAllViews();
+                if (window.AdminCore) window.AdminCore.saveDraft();
                 showNotification('Datos importados con éxito', 'success');
             } catch (error) {
                 showNotification(error.message || 'Error al importar', 'error');
