@@ -9,6 +9,29 @@
     <script src="./js/admin-export.js"></script>
     <script src="./js/admin-core.js"></script>
     <script src="./js/onesignal-config.js"></script>
+    <script src="./js/supabase-config.js"></script>
+    <style>
+        #adminSettingsSection label,
+        #adminNotificationsSection label,
+        #adminCrudSection label,
+        #adminCrudSection h2,
+        #adminCrudSection p { color: #cbd5e1; }
+        #adminCrudSection input:not([type="checkbox"]),
+        #adminCrudSection textarea,
+        #adminNotificationsSection input,
+        #adminNotificationsSection textarea,
+        #adminSettingsSection input,
+        #supabaseAuthSection input {
+            color: #f8fafc;
+            background-color: #020617;
+            border-color: #64748b;
+        }
+        #adminCrudSection input::placeholder,
+        #adminNotificationsSection input::placeholder,
+        #adminSettingsSection input::placeholder,
+        #supabaseAuthSection input::placeholder,
+        #adminNotificationsSection textarea::placeholder { color: #94a3b8; opacity: 1; }
+    </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
     <main class="max-w-6xl mx-auto p-4 md:p-8">
@@ -29,7 +52,26 @@
             </a>
         </header>
 
-        <section class="bg-slate-900 p-5 rounded-2xl border border-slate-800 mb-6">
+        <section id="supabaseAuthSection" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 mb-6">
+            <div class="flex flex-col lg:flex-row lg:items-end gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                    <label class="text-xs text-slate-400">Correo
+                        <input id="supabaseEmail" type="email" autocomplete="email" class="mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white">
+                    </label>
+                    <label class="text-xs text-slate-400">Contraseña
+                        <input id="supabasePassword" type="password" autocomplete="current-password" class="mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-white">
+                    </label>
+                </div>
+                <div class="flex gap-2">
+                    <button id="supabaseSignIn" type="button" class="bg-orange-500 hover:bg-orange-400 text-white font-bold py-2 px-4 rounded-xl text-xs">Iniciar sesión</button>
+                    <button id="supabaseSignOut" type="button" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 px-4 rounded-xl text-xs">Cerrar sesión</button>
+                </div>
+            </div>
+            <p id="supabaseAuthStatus" class="text-xs text-slate-400 mt-3">Sesión no verificada.</p>
+        </section>
+
+        <div id="adminProtectedContent" hidden>
+        <section id="adminSettingsSection" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 mb-6">
             <h2 class="font-medium text-orange-400 mb-4"><i class="fas fa-wallet mr-2"></i>Datos de contacto y pagos</h2>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <label class="text-xs text-slate-400">Celular WhatsApp
@@ -54,7 +96,7 @@
             </div>
         </section>
 
-        <section class="bg-slate-900 p-5 rounded-2xl border border-slate-800 mb-6">
+        <section id="adminNotificationsSection" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 mb-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-start gap-3">
                     <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
@@ -99,15 +141,23 @@
             </div>
         </section>
 
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section id="adminCrudSection" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800">
                 <h2 class="font-medium text-emerald-400 mb-4">Nueva revista</h2>
                 <form id="addMagazineForm" class="space-y-4">
-                    <input id="newMagName" required placeholder="Nombre" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl">
-                    <input id="newMagLink" placeholder="Enlace" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl">
-                    <input id="newMagDate" placeholder="Cierre" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl">
-                    <input id="newMagCover" placeholder="URL portada" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl">
-                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl text-xs">Agregar al kiosco</button>
+                    <label class="block text-xs text-slate-300">Nombre
+                        <input id="newMagName" required placeholder="Nombre" class="mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-600 rounded-xl">
+                    </label>
+                    <label class="block text-xs text-slate-300">Enlace
+                        <input id="newMagLink" placeholder="Enlace" class="mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-600 rounded-xl">
+                    </label>
+                    <label class="block text-xs text-slate-300">Cierre <span class="text-slate-400">(opcional)</span>
+                        <input id="newMagDate" placeholder="Ej. 7 enero" class="mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-600 rounded-xl">
+                    </label>
+                    <label class="block text-xs text-slate-300">URL portada
+                        <input id="newMagCover" placeholder="URL portada" class="mt-1 w-full px-3 py-2 bg-slate-950 border border-slate-600 rounded-xl">
+                    </label>
+                    <button id="addMagazineSubmit" type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:cursor-wait disabled:opacity-70 text-white font-bold py-3 rounded-xl text-xs">Agregar al kiosco</button>
                 </form>
             </div>
 
@@ -129,12 +179,14 @@
                 </div>
                 <div class="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
                     <i class="fas fa-circle-info mr-1"></i>
-                    Los cambios se guardan como borrador local en este navegador (<code>sol_admin_draft_v1</code>) y no modifican los JSON publicados.
+                    Con sesión iniciada, los cambios se guardan en Supabase y también pueden quedar como borrador local
+                    (<code>sol_admin_draft_v1</code>) según el flujo disponible. Sin sesión, la edición permanece bloqueada.
                     La exportación <code>sol-admin-export.json</code> contiene únicamente datos públicos; la contraseña legacy no se incluye.
                 </div>
                 <div id="adminManageList" class="space-y-4"></div>
             </div>
         </section>
+        </div>
     </main>
 
     <div id="confirmModal" class="fixed inset-0 hidden flex opacity-0 bg-slate-950/85 items-center justify-center p-4 z-50">
@@ -150,6 +202,7 @@
 
     <script>
         let magazines = [];
+        let supabaseCatalogCount = 0;
         let settings = {
             phone: '',
             paymentText: '',
@@ -194,9 +247,43 @@
             magazines.sort((a, b) => String(a.deadline || '').localeCompare(String(b.deadline || '')));
         }
 
+        function normalizeClosureDate(value) {
+            const raw = (value || '').trim();
+            if (!raw) return { display: '', iso: null };
+            if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { display: raw, iso: raw };
+
+            const monthNames = {
+                enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6,
+                julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10,
+                noviembre: 11, diciembre: 12
+            };
+            const match = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/^(\d{1,2})\s+(?:de\s+)?([a-z]+)(?:\s+(\d{4}))?$/);
+            if (!match) return { display: raw, iso: null };
+
+            const day = Number(match[1]);
+            const month = monthNames[match[2]];
+            let year = match[3] ? Number(match[3]) : null;
+            if (!month || day < 1 || day > 31) return { display: raw, iso: null };
+
+            if (!year) {
+                const now = new Date();
+                year = now.getFullYear();
+                if (now.getFullYear() === 2026 && now.getMonth() === 11 && month <= 3) year = 2027;
+            }
+
+            const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const parsed = new Date(`${iso}T12:00:00`);
+            if (Number.isNaN(parsed.getTime())) return { display: raw, iso: null };
+            return { display: `${day} ${match[2]}${match[3] ? ` ${year}` : ''}`, iso };
+        }
+
         function updateAllViews() {
-            renderAdminList();
-            renderSettings();
+            if (isAdminCoreReady()) {
+                window.AdminCore.renderAdminList();
+            }
+            if (isAdminCoreReady() && typeof window.AdminCore.renderSettings === 'function') {
+                window.AdminCore.renderSettings();
+            }
         }
 
         function showNotification(message, type = 'info') {
@@ -240,6 +327,10 @@
                 if (window.AdminCore) window.AdminCore.clearDraft();
                 sortMagazinesByDeadline();
                 updateAllViews();
+                if (supabaseAuthenticated && supabaseCatalogCount === 0) {
+                    await persistSupabaseMagazines(magazines);
+                    supabaseCatalogCount = magazines.length;
+                }
                 showNotification('Datos restaurados desde los JSON', 'success');
             } catch (error) {
                 showNotification(error.message || 'Error al restaurar los JSON', 'error');
@@ -260,6 +351,10 @@
                 sortMagazinesByDeadline();
                 updateAllViews();
                 if (window.AdminCore) window.AdminCore.saveDraft();
+                if (supabaseAuthenticated && supabaseCatalogCount === 0) {
+                    await persistSupabaseMagazines(magazines);
+                    supabaseCatalogCount = magazines.length;
+                }
                 showNotification('Datos importados con éxito', 'success');
             } catch (error) {
                 showNotification(error.message || 'Error al importar', 'error');
@@ -328,21 +423,234 @@
             document.getElementById(id).addEventListener('input', updateOneSignalPayloadPreview);
         });
 
+        let supabaseClient = null;
+        let supabaseAuthenticated = false;
+        let adminCoreInitialized = false;
+        let adminCoreInitOptions = null;
+        let handledAuthUserId = null;
+        let suppressNextRemoteReload = false;
+
+        function isAdminCoreReady() {
+            return adminCoreInitialized &&
+                window.AdminCore &&
+                typeof window.AdminCore.renderAdminList === 'function';
+        }
+
+        function setAdminAuthenticated(authenticated) {
+            supabaseAuthenticated = authenticated;
+            const protectedContent = document.getElementById('adminProtectedContent');
+            protectedContent.hidden = !authenticated;
+            protectedContent.querySelectorAll('input, button, textarea, select').forEach((control) => {
+                control.disabled = !authenticated;
+            });
+            document.getElementById('supabaseSignIn').classList.toggle('hidden', authenticated);
+            document.querySelector('#supabaseAuthSection input[type="email"]').closest('label').classList.toggle('hidden', authenticated);
+            document.querySelector('#supabaseAuthSection input[type="password"]').closest('label').classList.toggle('hidden', authenticated);
+            document.getElementById('supabaseSignOut').classList.toggle('hidden', !authenticated);
+        }
+
+        function toLocalCatalog(row, index) {
+            return {
+                id: row.id,
+                name: row.marca,
+                deadline: row.campana || row.fecha_cierre || '',
+                bg: index % 2 === 0 ? 'bg-purple-50' : 'bg-pink-50',
+                link: row.url_revista || '#',
+                cover: row.url_portada ?? row.portada ?? row.cover ?? '',
+                active: row.activo !== false,
+                orden: row.orden ?? index,
+                fecha_cierre: row.fecha_cierre || null,
+                creado_en: row.creado_en || null
+            };
+        }
+
+        function toSupabaseCatalog(magazine, index) {
+            const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(magazine.id || ''));
+            if (!isUuid) {
+                magazine.id = globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function'
+                    ? globalThis.crypto.randomUUID()
+                    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+                        const random = Math.random() * 16 | 0;
+                        return (char === 'x' ? random : (random & 0x3 | 0x8)).toString(16);
+                    });
+            }
+            return {
+                id: magazine.id,
+                marca: magazine.name,
+                campana: magazine.deadline || null,
+                url_revista: magazine.link || '#',
+                url_portada: magazine.cover || null,
+                fecha_cierre: /^\d{4}-\d{2}-\d{2}$/.test(magazine.fecha_cierre || '') ? magazine.fecha_cierre : null,
+                activo: magazine.active !== false,
+                orden: Number.isFinite(Number(magazine.orden)) ? Number(magazine.orden) : index,
+                creado_en: magazine.creado_en || new Date().toISOString()
+            };
+        }
+
+        async function loadSupabaseData() {
+            if (!supabaseClient) throw new Error('Cliente Supabase no disponible.');
+
+            const [catalogResult, settingsResult] = await Promise.all([
+                supabaseClient.from('catalogos').select('*').order('orden', { ascending: true }),
+                supabaseClient.from('ajustes').select('*').eq('id', 1).maybeSingle()
+            ]);
+
+            if (catalogResult.error) throw catalogResult.error;
+            if (settingsResult.error) throw settingsResult.error;
+
+            supabaseCatalogCount = (catalogResult.data || []).length;
+            magazines = (catalogResult.data || []).map(toLocalCatalog);
+            if (settingsResult.data) {
+                settings = {
+                    phone: settingsResult.data.whatsapp || '',
+                    paymentText: settingsResult.data.nequi_texto || '',
+                    paymentFlex: settingsResult.data.mensaje_envios || '',
+                    anuncio_activo: settingsResult.data.anuncio_activo || false,
+                    anuncio_texto: settingsResult.data.anuncio_texto || '',
+                    pass: settings.pass || 'Sol2004'
+                };
+            }
+            sortMagazinesByDeadline();
+            updateAllViews();
+        }
+
+        async function persistSupabaseMagazines(nextMagazines, deletedId) {
+            if (!supabaseAuthenticated || !supabaseClient) {
+                return { ok: false, error: new Error('Sesión Supabase no disponible.') };
+            }
+            try {
+                if (deletedId) {
+                    const { error: deleteError } = await supabaseClient.from('catalogos').delete().eq('id', deletedId);
+                    if (deleteError) throw deleteError;
+                }
+
+                const rows = nextMagazines.map((magazine, index) => toSupabaseCatalog(magazine, index));
+                if (rows.length) {
+                    const { error } = await supabaseClient.from('catalogos').upsert(rows, { onConflict: 'id' });
+                    if (error) throw error;
+                }
+                return { ok: true };
+            } catch (error) {
+                return { ok: false, error };
+            }
+        }
+
+        async function persistSupabaseSettings(nextSettings) {
+            if (!supabaseAuthenticated || !supabaseClient) {
+                return { ok: false, error: new Error('Sesión Supabase no disponible.') };
+            }
+            try {
+                const { error } = await supabaseClient.from('ajustes').upsert({
+                    id: 1,
+                    whatsapp: nextSettings.phone,
+                    nequi_texto: nextSettings.paymentText,
+                    mensaje_envios: nextSettings.paymentFlex,
+                    anuncio_activo: nextSettings.anuncio_activo || false,
+                    anuncio_texto: nextSettings.anuncio_texto || '',
+                    actualizado_en: new Date().toISOString()
+                }, { onConflict: 'id' });
+                if (error) throw error;
+                return { ok: true };
+            } catch (error) {
+                return { ok: false, error };
+            }
+        }
+
+        async function handleSupabaseSession(session) {
+            setAdminAuthenticated(Boolean(session));
+            document.getElementById('supabaseAuthStatus').textContent = session
+                ? `Sesión activa: ${session.user.email || session.user.id}`
+                : 'Sesión no autenticada. La edición está bloqueada.';
+
+            if (!session) return;
+
+            try {
+                await loadSupabaseData();
+            } catch (error) {
+                if (magazines.length) {
+                    magazines = magazines.map((magazine, index) => ({
+                        ...magazine,
+                        id: typeof magazine.id === 'string' && /^[0-9a-f-]{36}$/i.test(magazine.id)
+                            ? magazine.id
+                            : (globalThis.crypto && globalThis.crypto.randomUUID
+                                ? globalThis.crypto.randomUUID()
+                                : `${Date.now()}-${index}`),
+                        active: magazine.active !== false,
+                        orden: index
+                    }));
+                }
+                showNotification(`Supabase: ${error.message || 'No se pudieron cargar los datos'}. Se mantiene el fallback cargado.`, 'error');
+            }
+
+            if (!adminCoreInitialized) {
+                adminCoreInitOptions = {
+                    getMagazines: () => magazines,
+                    setMagazines: (value) => { magazines = value; },
+                    getSettings: () => settings,
+                    setSettings: (value) => { settings = value; },
+                    sortMagazinesByDeadline,
+                    updateAllViews,
+                    showNotification,
+                    persistMagazines: persistSupabaseMagazines,
+                    persistSettings: persistSupabaseSettings,
+                    loadLocalDraft: false,
+                    normalizeClosureDate,
+                    defaultPass: 'Sol2004'
+                };
+                AdminCore.init(adminCoreInitOptions);
+                adminCoreInitialized = true;
+            }
+            sortMagazinesByDeadline();
+            updateAllViews();
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             await loadAdminData();
             updateOneSignalUi(true);
-            AdminCore.init({
-                getMagazines: () => magazines,
-                setMagazines: (value) => { magazines = value; },
-                getSettings: () => settings,
-                setSettings: (value) => { settings = value; },
-                sortMagazinesByDeadline,
-                updateAllViews,
-                showNotification,
-                defaultPass: 'Sol2004'
-            });
-            sortMagazinesByDeadline();
-            updateAllViews();
+
+            try {
+                await window.SupabaseLab.ready;
+                supabaseClient = window.SupabaseLab.getClient();
+                const { data } = await supabaseClient.auth.getSession();
+                await handleSupabaseSession(data.session);
+
+                handledAuthUserId = data.session ? data.session.user.id : null;
+                supabaseClient.auth.onAuthStateChange((event, session) => {
+                    if (event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED' || suppressNextRemoteReload) return;
+
+                    const nextUserId = session ? session.user.id : null;
+                    if (nextUserId === handledAuthUserId) return;
+                    if (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return;
+
+                    handledAuthUserId = nextUserId;
+                    handleSupabaseSession(session);
+                });
+            } catch (error) {
+                setAdminAuthenticated(false);
+                document.getElementById('supabaseAuthStatus').textContent = error.message;
+            }
+        });
+
+        document.getElementById('supabaseSignIn').addEventListener('click', async () => {
+            if (!supabaseClient) {
+                showNotification('Configura Supabase antes de iniciar sesión.', 'error');
+                return;
+            }
+            const email = document.getElementById('supabaseEmail').value.trim();
+            const password = document.getElementById('supabasePassword').value;
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) {
+                document.getElementById('supabaseAuthStatus').textContent = error.message;
+                return;
+            }
+            document.getElementById('supabasePassword').value = '';
+        });
+
+        document.getElementById('supabaseSignOut').addEventListener('click', async () => {
+            if (!supabaseClient) return;
+            await supabaseClient.auth.signOut();
+            setAdminAuthenticated(false);
+            document.getElementById('supabaseAuthStatus').textContent = 'Sesión cerrada.';
         });
     </script>
 </body>
