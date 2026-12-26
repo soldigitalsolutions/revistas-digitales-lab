@@ -50,15 +50,28 @@
             padding-bottom: 0px;
         }
         .brand-title { font-family: 'Playfair Display', serif; }
-        .sunset-glow { background: radial-gradient(circle at 50% -20%, rgba(251, 146, 60, 0.08) 0%, rgba(255, 251, 247, 0) 70%); }
+        .sunset-glow {
+            background:
+                radial-gradient(circle at 50% 8%, rgba(251, 146, 60, 0.12) 0%, rgba(251, 146, 60, 0.04) 18%, rgba(255, 251, 247, 0) 46%),
+                linear-gradient(180deg, #fffaf5 0%, #fffdf9 32%, #fffefb 100%);
+        }
+        #magazineGrid {
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(251, 146, 60, 0.075), transparent 46%),
+                radial-gradient(ellipse at 18% 58%, rgba(251, 191, 36, 0.045), transparent 38%),
+                radial-gradient(ellipse at 82% 72%, rgba(249, 115, 22, 0.035), transparent 40%),
+                linear-gradient(180deg, rgba(255, 250, 245, 0.82) 0%, rgba(255, 253, 249, 0.96) 38%, #fffefb 100%);
+        }
         
         .magazine-card { 
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
             height: 360px; 
+            border: 1px solid rgba(251, 146, 60, 0.16);
+            box-shadow: 0 10px 24px -18px rgba(249, 115, 22, 0.48), 0 0 18px rgba(251, 191, 36, 0.075);
         }
         .magazine-card:hover { 
             transform: translateY(-8px); 
-            box-shadow: 0 16px 28px -6px rgba(236, 72, 153, 0.15), 0 8px 12px -6px rgba(168, 85, 247, 0.12);
+            box-shadow: 0 18px 30px -12px rgba(249, 115, 22, 0.22), 0 0 22px rgba(251, 191, 36, 0.12);
         }
         
         .cover-container {
@@ -116,6 +129,105 @@
         }
         .animate-badge { animation: badge-pulse 2s ease-in-out infinite; }
 
+        @keyframes catalog-skeleton-pulse {
+            0%, 100% { opacity: 0.52; }
+            50% { opacity: 0.88; }
+        }
+        .catalog-skeleton {
+            height: 360px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(251, 146, 60, 0.18);
+            animation: catalog-skeleton-pulse 1.8s ease-in-out infinite;
+        }
+        .catalog-skeleton::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            transform: translateX(-110%);
+            background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.72) 50%, transparent 65%);
+            animation: catalog-skeleton-shimmer 2.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes catalog-skeleton-shimmer {
+            0%, 18% { transform: translateX(-110%); }
+            72%, 100% { transform: translateX(110%); }
+        }
+        .catalog-skeleton:nth-child(2n) { animation-delay: 0.18s; }
+
+        .header-sun-glow {
+            position: absolute;
+            z-index: 0;
+            left: 50%;
+            top: 50%;
+            width: min(28rem, 78vw);
+            height: 11rem;
+            transform: translate(-50%, -52%);
+            border-radius: 9999px;
+            background: linear-gradient(90deg, transparent, rgba(255, 248, 196, 0.23), rgba(255, 255, 255, 0.18), transparent);
+            filter: blur(16px);
+            pointer-events: none;
+        }
+        .header-vertical-drift {
+            position: absolute;
+            z-index: 0;
+            left: 50%;
+            top: 2%;
+            width: 13rem;
+            height: 80%;
+            transform: translateX(-50%);
+            border-radius: 9999px;
+            background: radial-gradient(ellipse at center, rgba(255, 248, 196, 0.16) 0%, rgba(251, 146, 60, 0.08) 42%, transparent 72%);
+            filter: blur(16px);
+            animation: header-sunset-drift 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes header-sunset-drift {
+            0%, 100% { transform: translate(-50%, 0); opacity: 0.72; }
+            50% { transform: translate(-50%, 8px); opacity: 0.96; }
+        }
+
+        .share-kiosk-glow {
+            position: relative;
+            overflow: hidden;
+            border-color: rgba(253, 186, 116, 0.5);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 10px 25px -10px rgba(249, 115, 22, 0.38);
+            animation: share-kiosk-breathe 5.2s ease-in-out infinite;
+        }
+        @keyframes share-kiosk-breathe {
+            0%, 100% { transform: scale(1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 8px 18px -10px rgba(249,115,22,0.28), 0 0 0 rgba(253,186,116,0); }
+            50% { transform: scale(1.025); box-shadow: inset 0 1px 0 rgba(255,255,255,0.46), 0 14px 30px -10px rgba(249,115,22,0.42), 0 0 18px rgba(253,186,116,0.22); }
+        }
+        .share-kiosk-glow::after {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 -35%;
+            width: 28%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            transform: skewX(-18deg);
+            pointer-events: none;
+        }
+        .footer-divider {
+            height: 1px;
+            width: min(26rem, 92vw);
+            margin: 0 auto 0.65rem;
+            background: linear-gradient(90deg, transparent, rgba(251, 146, 60, 0.72), transparent);
+        }
+        .footer-horizon {
+            height: 1px;
+            width: min(24rem, 88vw);
+            margin: 0.15rem auto 0.35rem;
+            background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.58), rgba(251, 146, 60, 0.72), transparent);
+            box-shadow: 0 0 8px rgba(251, 146, 60, 0.24);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .catalog-skeleton { animation: none; }
+            .catalog-skeleton::after { animation: none; }
+            .header-vertical-drift { animation: none; }
+            .share-kiosk-glow { animation: none; transform: none; }
+        }
+
         @media all and (display-mode: standalone) {
             #pwaInstallBanner { display: none !important; }
         }
@@ -126,6 +238,8 @@
 
     <!-- Encabezado Principal -->
     <header class="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-white py-12 px-4 shadow-lg relative overflow-hidden">
+        <div class="header-sun-glow"></div>
+        <div class="header-vertical-drift"></div>
         <div class="container mx-auto text-center flex flex-col items-center justify-center relative z-10">
             <div class="w-24 h-24 md:w-32 md:h-32 flex items-center justify-center animate-sun-pulse mb-3">
                 <div class="w-full h-full animate-sun-spin flex items-center justify-center">
@@ -157,7 +271,12 @@
     <!-- Grid de Catálogos -->
     <main class="flex-grow container mx-auto px-4 pb-10 max-w-7xl">
         <div id="magazineGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
-            <p id="catalogLoadingState" class="col-span-full text-center py-12 text-slate-500">Cargando catálogos...</p>
+            <div class="catalog-skeleton rounded-[32px] border border-orange-100/60 bg-orange-50/60 shadow-sm overflow-hidden" aria-hidden="true"><div class="h-[245px] bg-slate-200/70"></div><div class="px-5 pt-4 space-y-3"><div class="h-3 w-3/4 rounded-full bg-slate-200/80"></div><div class="h-2.5 w-1/2 rounded-full bg-slate-200/70"></div></div></div>
+            <div class="catalog-skeleton rounded-[32px] border border-orange-100/60 bg-orange-50/60 shadow-sm overflow-hidden" aria-hidden="true"><div class="h-[245px] bg-slate-200/70"></div><div class="px-5 pt-4 space-y-3"><div class="h-3 w-3/4 rounded-full bg-slate-200/80"></div><div class="h-2.5 w-1/2 rounded-full bg-slate-200/70"></div></div></div>
+            <div class="catalog-skeleton rounded-[32px] border border-orange-100/60 bg-orange-50/60 shadow-sm overflow-hidden" aria-hidden="true"><div class="h-[245px] bg-slate-200/70"></div><div class="px-5 pt-4 space-y-3"><div class="h-3 w-3/4 rounded-full bg-slate-200/80"></div><div class="h-2.5 w-1/2 rounded-full bg-slate-200/70"></div></div></div>
+            <div class="catalog-skeleton rounded-[32px] border border-orange-100/60 bg-orange-50/60 shadow-sm overflow-hidden" aria-hidden="true"><div class="h-[245px] bg-slate-200/70"></div><div class="px-5 pt-4 space-y-3"><div class="h-3 w-3/4 rounded-full bg-slate-200/80"></div><div class="h-2.5 w-1/2 rounded-full bg-slate-200/70"></div></div></div>
+            <div class="catalog-skeleton rounded-[32px] border border-orange-100/60 bg-orange-50/60 shadow-sm overflow-hidden" aria-hidden="true"><div class="h-[245px] bg-slate-200/70"></div><div class="px-5 pt-4 space-y-3"><div class="h-3 w-3/4 rounded-full bg-slate-200/80"></div><div class="h-2.5 w-1/2 rounded-full bg-slate-200/70"></div></div></div>
+            <div class="catalog-skeleton rounded-[32px] border border-orange-100/60 bg-orange-50/60 shadow-sm overflow-hidden" aria-hidden="true"><div class="h-[245px] bg-slate-200/70"></div><div class="px-5 pt-4 space-y-3"><div class="h-3 w-3/4 rounded-full bg-slate-200/80"></div><div class="h-2.5 w-1/2 rounded-full bg-slate-200/70"></div></div></div>
         </div>
         <div id="emptyState" class="hidden text-center py-20 text-orange-400 bg-white/50 rounded-3xl border border-dashed border-orange-200">
             <i class="fas fa-box-open text-5xl mb-4 opacity-50"></i>
@@ -211,7 +330,7 @@
 
             <!-- Botones de Compartir y Gestión -->
             <div class="mt-6 flex flex-col items-center gap-3">
-                <button onclick="shareKiosco()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-6 py-2.5 rounded-full shadow-md text-xs transition-all hover:scale-105 active:scale-95 flex items-center gap-2 border border-amber-300/30">
+                <button onclick="shareKiosco()" class="share-kiosk-glow bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold px-6 py-2.5 rounded-full shadow-md text-xs transition-all hover:scale-105 active:scale-95 flex items-center gap-2 border border-amber-300/30">
                     <i class="fas fa-share-nodes text-yellow-200"></i>
                     <span id="footerShareBtnText">Compartir Kiosco</span>
                 </button>
@@ -225,8 +344,10 @@
         <!-- Firma de la Marca -->
         <div class="bg-[#0f172a] text-slate-300 py-3.5 px-4 text-center border-t border-slate-800 relative overflow-hidden">
             <div class="relative z-10 max-w-xs sm:max-w-sm mx-auto text-center">
+                <div class="footer-divider"></div>
                 <p class="text-[11px] font-semibold text-amber-300 tracking-wide">Sol Digital Solutions <span class="text-slate-400 font-normal">by</span> <span class="font-serif italic text-white">EPamar</span></p>
                 <p class="text-[10px] text-slate-400 mt-0.5">© 2025 - 2026 · Todos los derechos reservados</p>
+                <div class="footer-horizon"></div>
             </div>
         </div>
     </footer>
@@ -238,6 +359,7 @@
     </button>
 
     <!-- Centro de Ayuda -->
+    <div id="helpModalBackdrop" class="hidden fixed inset-0 bg-slate-950/35 backdrop-blur-[2px] z-[49] transition-opacity duration-300 opacity-0"></div>
     <div id="helpModalWindow" class="hidden fixed bottom-28 sm:bottom-20 right-3 left-3 sm:left-auto sm:right-6 sm:w-[390px] max-h-[80vh] bg-white border border-orange-100 rounded-3xl shadow-2xl z-50 flex flex-col overflow-hidden transition-all duration-300">
         <div class="bg-gradient-to-r from-amber-400 to-orange-500 p-4 text-white flex justify-between items-center shadow-md">
             <div class="flex items-center gap-2.5">
@@ -1140,6 +1262,25 @@
         const helpFloatingBtn = document.getElementById('helpFloatingBtn');
         const helpModalWindow = document.getElementById('helpModalWindow');
         const closeHelpModalBtn = document.getElementById('closeHelpModalBtn');
+        const helpModalBackdrop = document.getElementById('helpModalBackdrop');
+
+        function closeHelpModal() {
+            helpModalWindow.classList.add('opacity-0');
+            helpModalBackdrop.classList.add('opacity-0');
+            setTimeout(() => {
+                helpModalWindow.classList.add('hidden');
+                helpModalBackdrop.classList.add('hidden');
+            }, 300);
+        }
+
+        function openHelpModal() {
+            helpModalBackdrop.classList.remove('hidden');
+            helpModalWindow.classList.remove('hidden');
+            setTimeout(() => {
+                helpModalBackdrop.classList.remove('opacity-0');
+                helpModalWindow.classList.remove('opacity-0');
+            }, 10);
+        }
 
         const passwordModal = document.getElementById('passwordModal');
         const adminPasswordInput = document.getElementById('adminPasswordInput');
@@ -1244,8 +1385,12 @@
             if (ans) ans.classList.toggle('hidden');
         }
 
-        helpFloatingBtn.addEventListener('click', () => { helpModalWindow.classList.remove('hidden'); setTimeout(() => helpModalWindow.classList.remove('opacity-0'), 10); });
-        closeHelpModalBtn.addEventListener('click', () => { helpModalWindow.classList.add('opacity-0'); setTimeout(() => helpModalWindow.classList.add('hidden'), 300); });
+        helpFloatingBtn.addEventListener('click', openHelpModal);
+        closeHelpModalBtn.addEventListener('click', closeHelpModal);
+        helpModalBackdrop.addEventListener('click', closeHelpModal);
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !helpModalWindow.classList.contains('hidden')) closeHelpModal();
+        });
         cancelPasswordBtn.addEventListener('click', () => { passwordModal.classList.add('opacity-0'); adminPasswordInput.value = ''; setTimeout(() => passwordModal.classList.add('hidden'), 200); });
         
         submitPasswordBtn.addEventListener('click', () => {
