@@ -25,6 +25,16 @@ cambio a una rama/repo de pruebas.
   mostrar un payload local cuando haya un UUID válido; no se debe enviar nada
   desde esta pantalla.
 
+### Corte final de OneSignal (cuando se use el dominio HTTPS definitivo)
+
+1. Validar App ID, origen autorizado y configuración Web Push en OneSignal.
+2. Crear/registrar `OneSignalSDKWorker.js` y `OneSignalSDKUpdaterWorker.js`
+   únicamente en la raíz pública HTTPS definitiva.
+3. Verificar HTTPS, permisos del navegador y scope `/`; después probar suscripción
+   y baja sin enviar campañas reales.
+4. No activar trabajadores ni push real desde el laboratorio hasta completar esos
+   pasos en el dominio definitivo.
+
 ## Activos protegidos
 
 Antes de cerrar el laboratorio, verifica que no tengan cambios:

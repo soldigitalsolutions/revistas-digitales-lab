@@ -5,7 +5,6 @@
     const CDN_MODULE_URL = 'https://esm.sh/@supabase/supabase-js@2';
 
     let client = null;
-    let publicClient = null;
 
     const loadModuleAndValidate = async () => {
         if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
@@ -33,17 +32,7 @@
         return client;
     })();
 
-    const readyPublic = (async () => {
-        const createClient = await loadModuleAndValidate();
-        publicClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-            auth: {
-                persistSession: false,
-                autoRefreshToken: false,
-                detectSessionInUrl: false
-            }
-        });
-        return publicClient;
-    })();
+    const readyPublic = ready;
 
     global.SupabaseLab = {
         SUPABASE_URL,
@@ -51,6 +40,6 @@
         ready,
         readyPublic,
         getClient: () => client,
-        getPublicClient: () => publicClient
+        getPublicClient: () => client
     };
 })(window);

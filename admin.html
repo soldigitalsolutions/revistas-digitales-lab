@@ -34,6 +34,12 @@
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div id="newVersionBanner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[110] w-[calc(100%-2rem)] max-w-md rounded-2xl border border-orange-300/60 bg-slate-950 px-4 py-3 text-white shadow-xl">
+        <div class="flex items-center justify-between gap-3">
+            <span class="text-xs font-semibold">Nueva versión disponible</span>
+            <button id="newVersionUpdateBtn" type="button" class="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold hover:bg-orange-400">Actualizar</button>
+        </div>
+    </div>
     <main class="max-w-6xl mx-auto p-4 md:p-8">
         <header class="relative overflow-hidden flex items-center justify-between gap-4 mb-7 p-5 md:p-6 rounded-3xl border border-orange-500/20 bg-gradient-to-r from-slate-900 via-slate-900 to-orange-950/40 shadow-xl">
             <div class="absolute -right-12 -top-16 w-52 h-52 rounded-full bg-orange-500/10 blur-2xl"></div>
@@ -754,6 +760,34 @@
             await loadAdminData();
             updateOneSignalUi(true);
             renderNotificationCatalogSelector();
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').then((registration) => {
+                    let updateWorker = null;
+                    const showUpdateBanner = (worker) => {
+                        updateWorker = worker;
+                        document.getElementById('newVersionBanner').classList.remove('hidden');
+                    };
+                    if (registration.waiting) showUpdateBanner(registration.waiting);
+                    registration.addEventListener('updatefound', () => {
+                        const installing = registration.installing;
+                        if (!installing) return;
+                        installing.addEventListener('statechange', () => {
+                            if (installing.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(installing);
+                        });
+                    });
+                    document.getElementById('newVersionUpdateBtn').addEventListener('click', () => {
+                        if (updateWorker) updateWorker.postMessage({ type: 'SKIP_WAITING' });
+                    });
+                }).catch(() => {});
+
+                let reloadedForUpdate = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (reloadedForUpdate) return;
+                    reloadedForUpdate = true;
+                    window.location.reload();
+                });
+            }
 
             try {
                 await window.SupabaseLab.ready;

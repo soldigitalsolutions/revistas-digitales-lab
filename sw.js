@@ -1,9 +1,19 @@
-const CACHE_NAME = 'sol-catalogos-v3';
+const CACHE_NAME = 'sol-catalogos-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './admin.html',
+  './data/settings.json',
   './manifest.json',
   './sol-logo.png',
+];
+
+const NETWORK_FIRST_PATHS = [
+  '/index.html',
+  '/admin.html',
+  '/data/settings.json',
+  '/js/onesignal-config.js',
+  '/js/admin-core.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -30,6 +40,12 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -41,20 +57,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (event.request.mode === 'navigate') {
+  const relativePath = requestUrl.pathname.replace(/^.*\/revistas-digitales-lab/, '');
+  const isNetworkFirst = event.request.mode === 'navigate' ||
+    NETWORK_FIRST_PATHS.some((path) => relativePath === path);
+
+  if (isNetworkFirst) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
           if (response && response.status === 200 && !requestUrl.search) {
             const responseToCache = response.clone();
             caches.open(CACHE_NAME).then((cache) => {
-              cache.put('./index.html', responseToCache);
+              cache.put(event.request, responseToCache);
             });
           }
           return response;
         })
         .catch(async () => {
-          return (await caches.match('./index.html')) || Response.error();
+          const cached = await caches.match(event.request);
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return (await caches.match('./index.html')) ||
+              (await caches.match('./admin.html')) ||
+              Response.error();
+          }
+          return Response.error();
         })
     );
     return;
