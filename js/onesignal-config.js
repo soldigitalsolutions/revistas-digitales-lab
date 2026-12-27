@@ -1,5 +1,7 @@
 (function (global) {
     const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const DEFAULT_APP_ID = 'ef954d9f-1a22-4465-a625-13ccc70f4b3c';
+    const GENERAL_PAYLOAD_URL = 'https://soldigitalsolutions.github.io/revistas-digitales-lab/index.html';
     const override = global.OneSignalLabConfig || {};
     const queryParams = new URLSearchParams(global.location ? global.location.search : '');
     const config = {
@@ -30,8 +32,8 @@
     function initializeFromSources() {
         const overrideAppId = typeof override.appId === 'string' ? override.appId.trim() : '';
         const queryAppId = (queryParams.get('onesignal_app_id') || '').trim();
-        const appId = queryAppId || overrideAppId;
-        const enabled = appId && (override.enabled !== false);
+        const appId = queryAppId || overrideAppId || DEFAULT_APP_ID;
+        const enabled = override.enabled !== false;
         configure({ appId, enabled: Boolean(enabled) });
     }
 
@@ -41,9 +43,26 @@
         }
 
         const existingScript = global.document.querySelector('script[data-onesignal-lab="true"]');
-        if (existingScript) {
+        if (existingScript && isAvailable()) {
             config.sdkLoaded = true;
-            return Promise.resolve(isAvailable());
+            return Promise.resolve(true);
+        }
+        if (existingScript) {
+            return new Promise((resolve) => {
+                let attempts = 0;
+                const check = () => {
+                    attempts += 1;
+                    if (isAvailable()) {
+                        config.sdkLoaded = true;
+                        resolve(true);
+                    } else if (attempts >= 50) {
+                        resolve(false);
+                    } else {
+                        setTimeout(check, 100);
+                    }
+                };
+                check();
+            });
         }
 
         global.OneSignalDeferred = global.OneSignalDeferred || [];
@@ -71,9 +90,12 @@
     }
 
     function isAvailable() {
-        return isConfigured() &&
-            ((typeof global.OneSignal !== 'undefined' && Boolean(global.OneSignal)) ||
-             (Array.isArray(global.OneSignalDeferred) && global.OneSignalDeferred.length > 0));
+        if (!isConfigured()) return false;
+        const sdk = global.OneSignal;
+        return Boolean(sdk) && (
+            typeof sdk.init === 'function' ||
+            (typeof sdk.User === 'object' && typeof sdk.Slidedown === 'object')
+        );
     }
 
     function getStatus() {
@@ -107,7 +129,6 @@
 
     function buildManualPayload(selectedCatalogs) {
         const selected = Array.isArray(selectedCatalogs) ? selectedCatalogs : [];
-        const generalUrl = 'https://soldigitalsolutions.github.io/revistas-digitales-lab/index.html';
 
         if (selected.length === 1) {
             const catalog = selected[0];
@@ -124,7 +145,7 @@
             return {
                 title: 'Catálogos para revisar',
                 message: `Hoy cierran / revisa: ${names}`,
-                url: generalUrl
+                url: GENERAL_PAYLOAD_URL
             };
         }
 
@@ -145,6 +166,8 @@
         isConfigured,
         isValidAppId,
         loadSdk,
-        buildManualPayload
+        buildManualPayload,
+        GENERAL_PAYLOAD_URL,
+        DEFAULT_APP_ID
     });
 })(window);

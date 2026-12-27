@@ -326,6 +326,7 @@
                 </div>
                 <p id="paymentTextDisplay" class="text-xs text-slate-600 font-medium">Nequi / Llave: 300 591 9059</p>
                 <p id="paymentFlexDisplay" class="text-xs text-slate-500 mt-1">Pagos y envíos flexibles acordados con asesor.</p>
+                <a id="whatsappLink" href="#" hidden target="_blank" rel="noopener noreferrer" aria-hidden="true"></a>
             </div>
 
             <!-- Botones de Compartir y Gestión -->
@@ -1024,9 +1025,9 @@
 
                 if (!data) throw new Error('No existe la fila id=1 en ajustes');
                 settings = {
-                    phone: data.whatsapp || '',
-                    paymentText: data.nequi_texto || '',
-                    paymentFlex: data.mensaje_envios || '',
+                    phone: (typeof data.whatsapp === 'string' && data.whatsapp.trim()) ? data.whatsapp.trim() : defaultSettings.phone,
+                    paymentText: (typeof data.nequi_texto === 'string' && data.nequi_texto.trim()) ? data.nequi_texto : defaultSettings.paymentText,
+                    paymentFlex: (typeof data.mensaje_envios === 'string' && data.mensaje_envios.trim()) ? data.mensaje_envios : defaultSettings.paymentFlex,
                     pass: defaultSettings.pass
                 };
                 settingsLoaded = true;
@@ -1045,9 +1046,9 @@
                         typeof publicSettings.paymentFlex === 'string';
                     if (!hasValidShape) throw new Error('Los ajustes externos no contienen una configuración válida');
                     settings = {
-                        phone: publicSettings.phone,
-                        paymentText: publicSettings.paymentText,
-                        paymentFlex: publicSettings.paymentFlex,
+                        phone: (typeof publicSettings.phone === 'string' && publicSettings.phone.trim()) ? publicSettings.phone : defaultSettings.phone,
+                        paymentText: (typeof publicSettings.paymentText === 'string' && publicSettings.paymentText.trim()) ? publicSettings.paymentText : defaultSettings.paymentText,
+                        paymentFlex: (typeof publicSettings.paymentFlex === 'string' && publicSettings.paymentFlex.trim()) ? publicSettings.paymentFlex : defaultSettings.paymentFlex,
                         pass: defaultSettings.pass
                     };
                     settingsLoaded = true;
@@ -1359,7 +1360,30 @@
             }).join('');
         }
 
-        function updateAllViews() { renderCatalog(); renderAdminList(); renderSettings(); updateShareLabels(); }
+        function renderPublicSettings() {
+            if (paymentTextDisplay) paymentTextDisplay.textContent = settings.paymentText || defaultSettings.paymentText;
+            if (paymentFlexDisplay) paymentFlexDisplay.textContent = settings.paymentFlex || defaultSettings.paymentFlex;
+
+            const whatsappLink = document.getElementById('whatsappLink');
+            if (whatsappLink) {
+                const digits = String(settings.phone || '').replace(/\D/g, '');
+                whatsappLink.href = digits ? `https://wa.me/${digits}` : '#';
+                whatsappLink.hidden = true;
+                whatsappLink.setAttribute('aria-hidden', 'true');
+            }
+        }
+
+        function updateAllViews() {
+            renderCatalog();
+            if (window.AdminCore && typeof window.AdminCore.renderAdminList === 'function') {
+                window.AdminCore.renderAdminList();
+            }
+            if (window.AdminCore && typeof window.AdminCore.renderSettings === 'function') {
+                window.AdminCore.renderSettings();
+            }
+            renderPublicSettings();
+            updateShareLabels();
+        }
 
         function showNotification(msg, type = 'info') {
             const t = document.createElement('div');
