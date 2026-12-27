@@ -437,13 +437,13 @@
                     </label>`;
             }).join('');
 
-            container.querySelectorAll('.onesignal-catalog-checkbox').forEach((checkbox) => {
-                checkbox.addEventListener('change', () => {
-                    if (checkbox.checked) selectedNotificationCatalogIds.add(checkbox.value);
-                    else selectedNotificationCatalogIds.delete(checkbox.value);
-                    applyNotificationCatalogSelection();
-                });
-            });
+            container.onchange = (event) => {
+                const checkbox = event.target.closest('.onesignal-catalog-checkbox');
+                if (!checkbox) return;
+                if (checkbox.checked) selectedNotificationCatalogIds.add(checkbox.value);
+                else selectedNotificationCatalogIds.delete(checkbox.value);
+                applyNotificationCatalogSelection();
+            };
 
             const closingButton = document.getElementById('onesignalSelectClosing');
             const now = new Date();
@@ -467,6 +467,12 @@
             document.getElementById('onesignalPayloadMessage').value = payload.message;
             document.getElementById('onesignalPayloadUrl').value = payload.url;
 
+            if (!selected.length) {
+                document.getElementById('onesignalPayloadTitle').value = '';
+                document.getElementById('onesignalPayloadMessage').value = '';
+                document.getElementById('onesignalPayloadUrl').value = '';
+            }
+
             const summary = document.getElementById('onesignalSelectionSummary');
             summary.textContent = selected.length
                 ? `${selected.length} catálogo${selected.length === 1 ? '' : 's'} seleccionado${selected.length === 1 ? '' : 's'}: ${selected.map((catalog) => catalog.name || catalog.marca).join(', ')}`
@@ -480,10 +486,11 @@
             const payload = {
                 headings: { en: document.getElementById('onesignalPayloadTitle').value || '' },
                 contents: { en: document.getElementById('onesignalPayloadMessage').value || '' },
-                url: document.getElementById('onesignalPayloadUrl').value || undefined,
                 lab: true,
                 send_disabled: true
             };
+            const campaignUrl = document.getElementById('onesignalPayloadUrl').value.trim();
+            if (campaignUrl) payload.url = campaignUrl;
             if (status.configured) payload.app_id = status.appId;
 
             preview.textContent = JSON.stringify(payload, null, 2);
