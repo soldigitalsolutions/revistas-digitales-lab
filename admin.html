@@ -121,6 +121,22 @@
             </div>
             <p id="onesignalAppIdError" class="hidden text-xs text-rose-400 mt-2"></p>
 
+            <div class="mt-5 rounded-xl border border-slate-700 bg-slate-950/50 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-200">Catálogos para la notificación</h3>
+                        <p class="text-xs text-slate-400 mt-1">Selecciona las marcas cargadas en el panel. No se enviarán push desde este laboratorio.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="onesignalSelectAll" type="button" class="px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200 text-xs hover:border-orange-400">Seleccionar todas</button>
+                        <button id="onesignalSelectClosing" type="button" class="px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200 text-xs hover:border-orange-400">Próximas a cerrar</button>
+                        <button id="onesignalClearSelection" type="button" class="px-3 py-1.5 rounded-lg border border-slate-600 text-slate-300 text-xs hover:border-slate-400">Limpiar</button>
+                    </div>
+                </div>
+                <div id="onesignalCatalogSelector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                <p id="onesignalSelectionSummary" class="text-xs text-slate-400 mt-3">Ningún catálogo seleccionado.</p>
+            </div>
+
             <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="grid grid-cols-1 gap-3">
                     <label class="text-xs text-slate-400">Título
@@ -363,19 +379,114 @@
             }
         });
 
-        function updateOneSignalPayloadPreview() {
-            const preview = document.getElementById('onesignalPayloadPreview');
-            if (!window.OneSignalConfig || !window.OneSignalConfig.isConfigured()) {
-                preview.textContent = 'Configura un App ID válido para habilitar la vista previa.';
-                return;
+        let selectedNotificationCatalogIds = new Set();
+
+        function escapeNotificationHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function parseNotificationClosingDate(catalog) {
+            if (catalog.fecha_cierre) {
+                const isoDate = new Date(`${catalog.fecha_cierre}T12:00:00`);
+                if (!Number.isNaN(isoDate.getTime())) return isoDate;
             }
 
-            preview.textContent = JSON.stringify({
-                app_id: window.OneSignalConfig.getStatus().appId,
+            const raw = String(catalog.deadline || '').trim();
+            const match = raw.match(/^(\d{1,2})\s*([A-Za-zÁÉÍÓÚÜ]{3,})(?:\s*(\d{4}))?/i);
+            if (!match) return null;
+
+            const months = {
+                ene: 0, enero: 0, feb: 1, febrero: 1, mar: 2, marzo: 2,
+                abr: 3, abril: 3, may: 4, mayo: 4, jun: 5, junio: 5,
+                jul: 6, julio: 6, ago: 7, agosto: 7, sep: 8, set: 8,
+                septiembre: 8, oct: 9, octubre: 9, nov: 10, noviembre: 10,
+                dic: 11, diciembre: 11
+            };
+            const monthText = match[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const month = months[monthText];
+            if (month === undefined) return null;
+
+            const now = new Date();
+            let year = match[3] ? Number(match[3]) : now.getFullYear();
+            let date = new Date(year, month, Number(match[1]), 12, 0, 0);
+            if (!match[3] && date < new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0)) {
+                date = new Date(year + 1, month, Number(match[1]), 12, 0, 0);
+            }
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function renderNotificationCatalogSelector() {
+            const container = document.getElementById('onesignalCatalogSelector');
+            if (!container) return;
+
+            container.innerHTML = magazines.map((catalog) => {
+                const id = String(catalog.id);
+                const checked = selectedNotificationCatalogIds.has(id) ? 'checked' : '';
+                return `
+                    <label class="flex items-start gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200">
+                        <input type="checkbox" class="onesignal-catalog-checkbox mt-0.5 accent-orange-500" value="${escapeNotificationHtml(id)}" ${checked}>
+                        <span>
+                            <span class="font-semibold">${escapeNotificationHtml(catalog.name || catalog.marca || 'Catálogo')}</span>
+                            ${catalog.deadline ? `<span class="block text-slate-400 mt-0.5">Cierre: ${escapeNotificationHtml(catalog.deadline)}</span>` : ''}
+                        </span>
+                    </label>`;
+            }).join('');
+
+            container.querySelectorAll('.onesignal-catalog-checkbox').forEach((checkbox) => {
+                checkbox.addEventListener('change', () => {
+                    if (checkbox.checked) selectedNotificationCatalogIds.add(checkbox.value);
+                    else selectedNotificationCatalogIds.delete(checkbox.value);
+                    applyNotificationCatalogSelection();
+                });
+            });
+
+            const closingButton = document.getElementById('onesignalSelectClosing');
+            const now = new Date();
+            const hasClosingData = magazines.some((catalog) => parseNotificationClosingDate(catalog));
+            closingButton.disabled = !hasClosingData;
+            closingButton.className = hasClosingData
+                ? closingButton.className
+                : `${closingButton.className} opacity-50 cursor-not-allowed`;
+        }
+
+        function applyNotificationCatalogSelection() {
+            const selected = magazines.filter((catalog) => selectedNotificationCatalogIds.has(String(catalog.id)));
+            const payload = window.OneSignalConfig.buildManualPayload(selected.map((catalog) => ({
+                name: catalog.name || catalog.marca,
+                marca: catalog.marca,
+                link: catalog.link || catalog.url_revista,
+                url_revista: catalog.url_revista
+            })));
+
+            document.getElementById('onesignalPayloadTitle').value = payload.title;
+            document.getElementById('onesignalPayloadMessage').value = payload.message;
+            document.getElementById('onesignalPayloadUrl').value = payload.url;
+
+            const summary = document.getElementById('onesignalSelectionSummary');
+            summary.textContent = selected.length
+                ? `${selected.length} catálogo${selected.length === 1 ? '' : 's'} seleccionado${selected.length === 1 ? '' : 's'}: ${selected.map((catalog) => catalog.name || catalog.marca).join(', ')}`
+                : 'Ningún catálogo seleccionado.';
+            updateOneSignalPayloadPreview();
+        }
+
+        function updateOneSignalPayloadPreview() {
+            const preview = document.getElementById('onesignalPayloadPreview');
+            const status = window.OneSignalConfig ? window.OneSignalConfig.getStatus() : { configured: false, appId: '' };
+            const payload = {
                 headings: { en: document.getElementById('onesignalPayloadTitle').value || '' },
                 contents: { en: document.getElementById('onesignalPayloadMessage').value || '' },
-                url: document.getElementById('onesignalPayloadUrl').value || undefined
-            }, null, 2);
+                url: document.getElementById('onesignalPayloadUrl').value || undefined,
+                lab: true,
+                send_disabled: true
+            };
+            if (status.configured) payload.app_id = status.appId;
+
+            preview.textContent = JSON.stringify(payload, null, 2);
         }
 
         function updateOneSignalUi(loadConfiguredSdk) {
@@ -394,13 +505,40 @@
             document.querySelectorAll('.onesignal-payload-field').forEach((field) => {
                 field.disabled = !status.configured;
             });
-            document.getElementById('onesignalPreview').disabled = !status.configured;
+            document.getElementById('onesignalPreview').disabled = false;
 
             if (status.configured && loadConfiguredSdk) {
                 window.OneSignalConfig.loadSdk();
             }
             updateOneSignalPayloadPreview();
         }
+
+        document.getElementById('onesignalSelectAll').addEventListener('click', () => {
+            selectedNotificationCatalogIds = new Set(magazines.map((catalog) => String(catalog.id)));
+            renderNotificationCatalogSelector();
+            applyNotificationCatalogSelection();
+        });
+
+        document.getElementById('onesignalClearSelection').addEventListener('click', () => {
+            selectedNotificationCatalogIds = new Set();
+            renderNotificationCatalogSelector();
+            applyNotificationCatalogSelection();
+        });
+
+        document.getElementById('onesignalSelectClosing').addEventListener('click', () => {
+            const today = new Date();
+            const horizon = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 45, 23, 59, 59);
+            selectedNotificationCatalogIds = new Set(
+                magazines
+                    .filter((catalog) => {
+                        const closing = parseNotificationClosingDate(catalog);
+                        return closing && closing >= today && closing <= horizon;
+                    })
+                    .map((catalog) => String(catalog.id))
+            );
+            renderNotificationCatalogSelector();
+            applyNotificationCatalogSelection();
+        });
 
         document.getElementById('onesignalApply').addEventListener('click', () => {
             const appId = document.getElementById('onesignalAppId').value.trim();
@@ -511,6 +649,7 @@
                 };
             }
             sortMagazinesByDeadline();
+            renderNotificationCatalogSelector();
             updateAllViews();
         }
 
@@ -607,6 +746,7 @@
         document.addEventListener('DOMContentLoaded', async () => {
             await loadAdminData();
             updateOneSignalUi(true);
+            renderNotificationCatalogSelector();
 
             try {
                 await window.SupabaseLab.ready;

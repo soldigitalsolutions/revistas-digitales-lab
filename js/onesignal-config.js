@@ -98,6 +98,43 @@
         };
     }
 
+    function joinNames(names) {
+        const uniqueNames = Array.from(new Set(names.filter(Boolean)));
+        if (uniqueNames.length <= 1) return uniqueNames[0] || '';
+        if (uniqueNames.length === 2) return `${uniqueNames[0]} y ${uniqueNames[1]}`;
+        return `${uniqueNames.slice(0, -1).join(', ')} y ${uniqueNames[uniqueNames.length - 1]}`;
+    }
+
+    function buildManualPayload(selectedCatalogs) {
+        const selected = Array.isArray(selectedCatalogs) ? selectedCatalogs : [];
+        const generalUrl = 'https://soldigitalsolutions.github.io/revistas-digitales-lab/index.html';
+
+        if (selected.length === 1) {
+            const catalog = selected[0];
+            const name = catalog.name || catalog.marca || 'Catálogo';
+            return {
+                title: `Nueva campaña: ${name}`,
+                message: `Revisa el catálogo vigente de ${name}.`,
+                url: catalog.link || catalog.url_revista || ''
+            };
+        }
+
+        if (selected.length > 1) {
+            const names = joinNames(selected.map((catalog) => catalog.name || catalog.marca));
+            return {
+                title: 'Catálogos para revisar',
+                message: `Hoy cierran / revisa: ${names}`,
+                url: generalUrl
+            };
+        }
+
+        return {
+            title: '',
+            message: '',
+            url: ''
+        };
+    }
+
     initializeFromSources();
 
     global.OneSignalConfig = Object.freeze({
@@ -107,6 +144,7 @@
         isAvailable,
         isConfigured,
         isValidAppId,
-        loadSdk
+        loadSdk,
+        buildManualPayload
     });
 })(window);
